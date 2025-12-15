@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Unban WhatsApp — One_Toxic V2</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#05060a;
+  --accent:#06f6d7;
+  --accent2:#7c5cff;
+  --muted:#98a0b3;
+  --mono:'Share Tech Mono', monospace;
+  --ui: 'Inter', system-ui, sans-serif;
+  --success:#10b981;
+  --error:#ef4444;
+  --warning:#f59e0b;
+}
+html,body{ height:100%; margin:0; background:var(--bg); color:#e6eef6; font-family:var(--ui); -webkit-font-smoothing:antialiased }
+*{box-sizing:border-box}
+.topbar { display:flex; align-items:center; background:transparent; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03); }
+.menu-btn { font-size:24px; background:none; border:none; color:var(--accent); cursor:pointer; margin-right:12px; transition:transform 0.2s; }
+.menu-btn:hover { transform:scale(1.1); }
+.title-top { font-family: var(--mono); font-size:20px; font-weight:600; color:var(--accent); text-shadow:0 0 10px rgba(6,246,215,0.3); }
+.version-badge { background:rgba(124,92,255,0.2); color:var(--accent2); font-size:10px; padding:2px 6px; border-radius:4px; margin-left:8px; font-weight:600; }
+
+.sidebar { position:fixed; top:0; left:-280px; width:280px; height:100%; background:#0c1016; border-right:1px solid rgba(255,255,255,0.08); padding:80px 20px 30px; transition:left 0.3s ease; z-index:999; box-shadow:0 0 30px rgba(0,0,0,0.5); }
+.sidebar ul { list-style:none; padding:0; margin:0; }
+.sidebar li { margin-bottom:16px; }
+.sidebar a { color:#e6eef6; text-decoration:none; font-size:16px; display:flex; align-items:center; padding:10px 12px; border-radius:8px; transition:all 0.2s; }
+.sidebar a i { margin-right: 12px; color: var(--accent); width: 20px; text-align: center; font-size:18px; }
+.sidebar a:hover { background:rgba(255,255,255,0.05); transform:translateX(5px); }
+.sidebar.active { left:0; }
+
+.submenu { display: none; list-style: none; padding-left: 28px; margin-top: 10px; border-left:2px solid rgba(6,246,215,0.2); }
+.submenu li { margin-bottom: 12px; }
+.submenu a { font-size: 14px; color: #cfd8e3; padding:8px 12px; }
+.submenu a i { color: var(--accent2); font-size:16px; }
+.submenu.show { display: block; animation:fadeIn 0.3s ease; }
+
+.container{ max-width:900px; margin:0 auto; padding:30px 20px; display:flex; flex-direction:column; align-items:center; }
+.robot-box{ background:radial-gradient(circle at 30% 20%, rgba(124,92,255,0.1), transparent 40%), linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008)); border-radius:16px; padding:24px; margin-bottom:24px; border:1px solid rgba(255,255,255,0.04); width:100%; max-width:400px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+.robot-face { width:140px; height:140px; border-radius:50%; background:#000; display:flex; align-items:center; justify-content:center; font-size:60px; margin:0 auto 20px; box-shadow:0 0 25px rgba(6,246,215,0.3); border:2px solid rgba(6,246,215,0.1); overflow:hidden; }
+.robot-title { font-family: var(--mono); font-size:28px; font-weight:600; color: #e6eef6; margin-bottom:8px; text-shadow:0 0 15px rgba(6,246,215,0.4); }
+.robot-subtitle { font-size:14px; color:var(--muted); margin-bottom:20px; }
+
+.form-section { width:100%; max-width:400px; margin-bottom:24px; }
+.form-label{ font-size:14px; font-weight:600; margin-bottom:8px; display:block; color:#e6eef6; text-align:left; }
+.input, select { width:100%; padding:14px 16px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(7,16,24,0.7); color:#e6eef6; font-size:15px; outline:none; transition:all 0.3s; font-family:var(--ui); }
+.input::placeholder{color: #7b8a97}
+.input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(6,246,215,0.1); }
+select { appearance:none; background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306f6d7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat:no-repeat; background-position:right 16px center; background-size:16px; }
+
+.btn{ width:100%; padding:16px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border:0; border-radius:12px; color:#041018; font-weight:800; cursor:pointer; font-size:16px; margin-top:10px; transition:all 0.3s; position:relative; overflow:hidden; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 10px 20px rgba(6,246,215,0.3); }
+.btn:active { transform:translateY(0); }
+.btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+.btn-loading::after { content:''; position:absolute; width:20px; height:20px; border:3px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 1s linear infinite; right:20px; top:50%; transform:translateY(-50%); }
+
+.status{ margin-top:20px; padding:14px; border-radius:10px; font-size:14px; min-height:20px; width:100%; max-width:400px; text-align:center; transition:all 0.3s; }
+.status.success { background:rgba(16,185,129,0.1); color:var(--success); border:1px solid rgba(16,185,129,0.3); }
+.status.error { background:rgba(239,68,68,0.1); color:var(--error); border:1px solid rgba(239,68,68,0.3); }
+.status.info { background:rgba(6,246,215,0.1); color:var(--accent); border:1px solid rgba(6,246,215,0.3); }
+
+.info-box { background:rgba(255,255,255,0.02); border-radius:12px; padding:18px; margin-top:30px; width:100%; max-width:400px; border:1px solid rgba(255,255,255,0.04); }
+.info-title { font-size:16px; font-weight:600; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; }
+.info-title i { margin-right:10px; }
+.info-text { font-size:13px; color:var(--muted); line-height:1.6; }
+
+.overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(3px); display:none; z-index:998; transition:opacity 0.3s; }
+.overlay.active { display:block; animation:fadeIn 0.3s; }
+
+.music-control { position:fixed; bottom:20px; right:20px; width:50px; height:50px; border-radius:50%; background:rgba(124,92,255,0.2); border:1px solid rgba(124,92,255,0.3); color:var(--accent2); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; transition:all 0.3s; z-index:1000; }
+.music-control:hover { background:rgba(124,92,255,0.3); transform:scale(1.1); }
+.music-control.active { background:rgba(6,246,215,0.2); color:var(--accent); }
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(-10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes spin {
+  to { transform:translateY(-50%) rotate(360deg); }
+}
+
+@media (max-width:768px){
+  .container{ padding:20px 16px; }
+  .robot-face{ width:120px; height:120px; }
+  .robot-title{ font-size:24px; }
+  .sidebar{ width:260px; padding:70px 16px 20px; }
+  .music-control{ bottom:15px; right:15px; width:45px; height:45px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuToggle" aria-label="Buka menu"><i class="fas fa-bars"></i></button>
+  <div class="title-top">Web Unban yanzz<span class="version-badge">V2</span></div>
+</header>
+
+<!-- SIDEBAR (SUDAH DIHAPUS Telegram dan Telegram 2) -->
+<nav class="sidebar" id="sidebarMenu" aria-hidden="true">
+  <ul>
+    <li><a href="#"><i class="fas fa-home"></i> Beranda</a></li>
+    
+    <!-- Contact Admin TANPA Telegram -->
+    <li class="has-submenu">
+      <a href="javascript:void(0)" id="contactToggle"><i class="fas fa-headset"></i> Contact Admin <i class="fas fa-chevron-down" style="margin-left:auto; font-size:12px;"></i></a>
+      <ul class="submenu" id="contactSubmenu">
+        <li><a href="https://wa.me/6283162158782" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+        <!-- Telegram dan Telegram 2 TELAH DIHAPUS -->
+      </ul>
+    </li>
+    
+  </ul>
+</nav>
+
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+
+<div class="container">
+  <div class="robot-box">
+    <div class="robot-face">
+      <img src="https://files.catbox.moe/nu2azr.jpg" alt="Logo Robot" style="max-height:100%; max-width:100%; border-radius:50%;">
+    </div>
+    <div class="robot-title">Unban WhatsApp</div>
+    <div class="robot-subtitle">Layanan pembukaan blokir akun WhatsApp secara resmi</div>
+  </div>
+
+  <div class="form-section">
+    <label class="form-label" for="nomor"><i class="fas fa-phone"></i> Nomor WhatsApp yang diblokir</label>
+    <input type="tel" id="nomor" class="input" placeholder="+6281234567890 atau 081234567890" inputmode="tel" aria-required="true" />
+  </div>
+
+  <div class="form-section">
+    <label class="form-label" for="alasan"><i class="fas fa-ban"></i> Pilih Jenis Blokir</label>
+    <select id="alasan" class="input" aria-required="true">
+      <option value="">-- Pilih alasan blokir --</option>
+      <option value="Opsi Spam">Blokir Sementara (Spam)</option>
+      <option value="Opsi Permanen">Blokir Permanen</option>
+      <option value="Opsi Lainnya">Lainnya</option>
+    </select>
+  </div>
+
+  <div class="form-section">
+    <label class="form-label" for="pesan"><i class="fas fa-comment"></i> Pesan Tambahan (Opsional)</label>
+    <textarea id="pesan" class="input" placeholder="Jelaskan situasi Anda secara singkat..." rows="3"></textarea>
+  </div>
+
+  <button class="btn" id="sendBtn" aria-label="Kirim Banding">
+    <i class="fas fa-paper-plane"></i> KIRIM PERMOHONAN BANDING
+  </button>
+
+  <div class="status" id="statusArea" aria-live="polite"></div>
+
+  <div class="info-box">
+    <div class="info-title"><i class="fas fa-lightbulb"></i> Petunjuk Penggunaan</div>
+    <div class="info-text">
+      <p>1. Isi nomor WhatsApp yang diblokir dengan format yang benar</p>
+      <p>2. Pilih jenis blokir sesuai dengan notifikasi yang Anda terima</p>
+      <p>3. Sistem akan membuka aplikasi email untuk mengirim permohonan banding</p>
+      <p>4. Kirim email yang telah dibuat, lalu tunggu balasan dari WhatsApp Support</p>
+      <p>5. Proses dapat memakan waktu 1-7 hari kerja</p>
+    </div>
+  </div>
+</div>
+
+<div class="music-control" id="musicToggle" aria-label="Toggle musik">
+  <i class="fas fa-music"></i>
+</div>
+
+<audio id="bg-music" loop>
+  <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+  Browser Anda tidak mendukung audio.
+</audio>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // ================= MUSIC CONTROL =================
+  const musicToggle = document.getElementById('musicToggle');
+  const bgMusic = document.getElementById('bg-music');
+  bgMusic.volume = 0.3;
+  
+  musicToggle.addEventListener('click', function() {
+    if (bgMusic.paused) {
+      bgMusic.play();
+      musicToggle.classList.add('active');
+      musicToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+    } else {
+      bgMusic.pause();
+      musicToggle.classList.remove('active');
+      musicToggle.innerHTML = '<i class="fas fa-music"></i>';
+    }
+  });
+
+  // ================= SIDEBAR LOGIC =================
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebarMenu = document.getElementById('sidebarMenu');
+  const overlay = document.getElementById('overlay');
+  
+  menuToggle.addEventListener('click', () => {
+    sidebarMenu.classList.toggle('active');
+    overlay.classList.toggle('active');
+    document.body.style.overflow = sidebarMenu.classList.contains('active') ? 'hidden' : '';
+  });
+  
+  overlay.addEventListener('click', () => {
+    sidebarMenu.classList.remove('active');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  });
+  
+  // Submenu toggles (hanya untuk contactToggle yang tersisa)
+  document.getElementById('contactToggle').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('contactSubmenu').classList.toggle('show');
+    this.querySelector('.fa-chevron-down').classList.toggle('fa-rotate-180');
+  });
+
+  // ================= FORM LOGIC =================
+  const sendBtn = document.getElementById('sendBtn');
+  const statusEl = document.getElementById('statusArea');
+  const nomorInput = document.getElementById('nomor');
+  const alasanSelect = document.getElementById('alasan');
+  const pesanInput = document.getElementById('pesan');
+  
+  function enc(v) { 
+    return encodeURIComponent(v || ''); 
+  }
+  
+  function isAndroid() { 
+    return /Android/i.test(navigator.userAgent); 
+  }
+  
+  function setStatus(text, type = 'info') {
+    statusEl.textContent = text;
+    statusEl.className = 'status ' + type;
+  }
+  
+  function normalizeNumber(n) {
+    if (!n) return '';
+    let s = n.trim().replace(/\s+/g, '');
+    
+    // Remove non-digit characters except +
+    s = s.replace(/[^\d+]/g, '');
+    
+    if (/^0[0-9]+$/.test(s)) {
+      return '62' + s.slice(1);
+    }
+    
+    if (/^\+/.test(s)) {
+      return s.slice(1);
+    }
+    
+    return s;
+  }
+  
+  function validateNumber(n) {
+    const normalized = normalizeNumber(n);
+    const regex = /^62[0-9]{9,13}$/;
+    return regex.test(normalized);
+  }
+  
+  function buildTemplate(nomor, alasan, pesanTambahan = '') {
+    const tampilNomor = nomor.startsWith('62') ? '+' + nomor : (nomor.startsWith('+') ? nomor : '+' + nomor);
+    
+    if (alasan === "Opsi Permanen") {
+      return {
+        to: 'support@support.whatsapp.com',
+        subject: 'PLEASE RESTORE MY WHATSAPP ACCOUNT IMMEDIATELY',
+        body: `HELLO WHATSAPP DEVELOPER PLEASE RESTORE MY WHATSAPP ACCOUNT IMMEDIATELY, I USE WHATSAPP TO COMMUNICATE WITH IMPORTANT PEOPLE IN MY LIFE, WITHOUT THE WHATSAPP APP MY LIFE WILL BE PROBLEM, MY WHATSAPP ACCOUNT IS ${tampilNomor}
+
+${pesanTambahan ? 'Additional Note: ' + pesanTambahan + '\n\n' : ''}
+I promise to comply with all WhatsApp terms and conditions in the future. Please restore my account access.
+
+Thank you,
+
+[Your Name]`
+      };
+    } else if (alasan === "Opsi Spam") {
+      return {
+        to: 'support@support.whatsapp.com',
+        subject: 'Permohonan Maaf dan Pembukaan Blokir Akun WhatsApp',
+        body: `Halo WhatsApp yang saya hormati,
+
+Saya telah melakukan tindakan ke seseorang yaitu Spam chat ke seseorang dan saya Ingin meminta maaf atas perilaku yang saya lakukan. Saya sadar bahwa tindakan saya melanggar ketentuan WhatsApp.
+
+Nomor WhatsApp saya: ${tampilNomor}
+
+${pesanTambahan ? 'Keterangan tambahan: ' + pesanTambahan + '\n\n' : ''}
+Saya berjanji tidak akan mengulangi kesalahan ini lagi. Harap batalkan perblokiran ini dan pulihkan akun saya.
+
+Terima kasih,
+
+[Nama Anda]`
+      };
+    } else {
+      return {
+        to: 'support@support.whatsapp.com',
+        subject: 'Permohonan Banding WhatsApp: ' + tampilNomor,
+        body: `Dear WhatsApp Support,
+
+I would like to appeal the ban on my WhatsApp account (${tampilNomor}).
+
+${pesanTambahan ? 'Details: ' + pesanTambahan + '\n\n' : ''}
+Please review and restore my account access.
+
+Thank you,
+
+[Your Name]`
+      };
+    }
+  }
+  
+  function buildIntentUrl(t) {
+    return `intent://compose?to=${enc(t.to)}&subject=${enc(t.subject)}&body=${enc(t.body)}#Intent;scheme=mailto;package=com.google.android.gm;end`;
+  }
+  
+  function buildMailtoUrl(t) {
+    return `mailto:${enc(t.to)}?subject=${enc(t.subject)}&body=${enc(t.body)}`;
+  }
+  
+  function buildGmailWebUrl(t) {
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(t.to)}&su=${enc(t.subject)}&body=${enc(t.body)}`;
+  }
+  
+  sendBtn.addEventListener('click', function() {
+    let nomor = nomorInput.value.trim();
+    const alasan = alasanSelect.value.trim();
+    const pesanTambahan = pesanInput.value.trim();
+    
+    // Validation
+    if (!nomor || !alasan) {
+      setStatus('Mohon isi nomor WhatsApp dan pilih jenis blokir.', 'error');
+      nomorInput.focus();
+      return;
+    }
+    
+    if (!validateNumber(nomor)) {
+      setStatus('Format nomor tidak valid. Gunakan format: 081234567890 atau +6281234567890', 'error');
+      nomorInput.focus();
+      return;
+    }
+    
+    // Normalize number
+    nomor = normalizeNumber(nomor);
+    
+    // Disable button and show loading
+    sendBtn.disabled = true;
+    sendBtn.classList.add('btn-loading');
+    sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> MEMPROSES...';
+    
+    setStatus('Mempersiapkan permohonan banding...', 'info');
+    
+    // Build email template
+    const tpl = buildTemplate(nomor, alasan, pesanTambahan);
+    const intentUrl = buildIntentUrl(tpl);
+    const mailtoUrl = buildMailtoUrl(tpl);
+    const gmailWebUrl = buildGmailWebUrl(tpl);
+    
+    // Open email client based on platform
+    if (isAndroid()) {
+      setStatus('Membuka aplikasi Gmail...', 'info');
+      
+      try {
+        window.location.href = intentUrl;
+      } catch (e) {
+        console.error('Intent failed:', e);
+      }
+      
+      let emailOpened = false;
+      const checkEmailOpened = () => {
+        if (document.hidden) {
+          emailOpened = true;
+          setStatus('Aplikasi email terbuka. Silakan kirim permohonan Anda.', 'success');
+          resetButton();
+        }
+      };
+      
+      document.addEventListener('visibilitychange', checkEmailOpened);
+      
+      // Fallback after 1.5 seconds
+      setTimeout(() => {
+        if (!emailOpened) {
+          document.removeEventListener('visibilitychange', checkEmailOpened);
+          setStatus('Membuka klien email default...', 'info');
+          
+          try {
+            window.location.href = mailtoUrl;
+          } catch (e) {
+            setStatus('Membuka Gmail di browser...', 'info');
+            window.open(gmailWebUrl, '_blank');
+          }
+          
+          setTimeout(resetButton, 1000);
+        }
+      }, 1500);
+      
+    } else {
+      // For non-Android (iOS, desktop)
+      setStatus('Membuka aplikasi email...', 'info');
+      
+      try {
+        window.location.href = mailtoUrl;
+      } catch (e) {
+        console.error('Mailto failed:', e);
+      }
+      
+      setTimeout(() => {
+        if (!document.hidden) {
+          setStatus('Membuka Gmail di tab baru...', 'info');
+          window.open(gmailWebUrl, '_blank');
+        }
+        resetButton();
+      }, 800);
+    }
+    
+    // Reset button state
+    function resetButton() {
+      setTimeout(() => {
+        sendBtn.disabled = false;
+        sendBtn.classList.remove('btn-loading');
+        sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> KIRIM PERMOHONAN BANDING';
+      }, 2000);
+    }
+  });
+  
+  // Auto-format phone number
+  nomorInput.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    
+    if (value.startsWith('0')) {
+      value = '62' + value.slice(1);
+    }
+    
+    if (value.length > 2 && !value.startsWith('+')) {
+      e.target.value = '+' + value;
+    } else if (value.length > 0) {
+      e.target.value = value;
+    }
+  });
+  
+  // Enter key support
+  nomorInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      alasanSelect.focus();
+    }
+  });
+  
+  alasanSelect.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      pesanInput.focus();
+    }
+  });
+  
+  pesanInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && e.ctrlKey) {
+      sendBtn.click();
+    }
+  });
+});
+</script>
+</body>
+</html>
